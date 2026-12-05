@@ -4,7 +4,9 @@ import { getActivePackages, getPortfolio, getSettings } from "@/lib/data";
 
 export default async function HomePage() {
   const [s, portfolio, pkgs] = await Promise.all([getSettings(), getPortfolio(), getActivePackages()]);
-  const hero = s.heroImageUrl ?? portfolio[0]?.cover?.url ?? null;
+  const hero = s.heroImageUrl;
+  // Without a hero image, show a 3-up collage of portfolio covers (works well with portrait photos).
+  const collage = hero ? [] : portfolio.flatMap((g) => (g.cover ? [g.cover.url] : [])).slice(0, 3);
 
   return (
     <>
@@ -12,6 +14,13 @@ export default async function HomePage() {
       <section className="px-4 md:px-10">
         <div className="relative mx-auto h-[78svh] max-w-[1600px] overflow-hidden bg-stone-200">
           {hero ? <img src={hero} alt="" className="absolute inset-0 h-full w-full object-cover" /> : null}
+          {collage.length ? (
+            <div className="absolute inset-0 grid grid-cols-2 gap-1 md:grid-cols-3 md:gap-2">
+              {collage.map((url, i) => (
+                <img key={url} src={url} alt="" className={`h-full w-full object-cover ${i === 2 ? "hidden md:block" : ""}`} />
+              ))}
+            </div>
+          ) : null}
           <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 p-8 text-white md:p-16">
             <p className="eyebrow text-white/80">{s.tagline}</p>

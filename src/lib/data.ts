@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { db, galleries, photos, collections, siteSettings, packages, type SiteSettings } from "@/db";
+import { demoPortfolioGallery, demoPortfolioItems } from "./demo-portfolio";
 
 /** Public (cached) reads. Admin mutations call updateTag() with these tags. */
 export const TAGS = {
@@ -60,7 +61,8 @@ export async function getPortfolio(): Promise<PortfolioItem[]> {
       .from(galleries)
       .where(and(eq(galleries.showOnPortfolio, true), eq(galleries.status, "published")))
       .orderBy(desc(galleries.eventDate), desc(galleries.createdAt));
-    if (rows.length === 0) return [];
+    // No featured galleries yet → show the demo portfolio.
+    if (rows.length === 0) return demoPortfolioItems();
 
     const coverIds = rows.map((g) => g.coverPhotoId).filter((x): x is string => !!x);
     const coverRows = coverIds.length
@@ -84,8 +86,8 @@ export async function getPortfolio(): Promise<PortfolioItem[]> {
       };
     });
   } catch (err) {
-    console.error("getPortfolio failed", err);
-    return [];
+    console.error("getPortfolio failed; showing demo portfolio", err);
+    return demoPortfolioItems();
   }
 }
 
@@ -98,7 +100,15 @@ export async function getPortfolioGallery(slug: string) {
       .select()
       .from(galleries)
       .where(and(eq(galleries.slug, slug), eq(galleries.showOnPortfolio, true), eq(galleries.status, "published")));
-    if (!g) return null;
+    if (!g) {
+      // Demo galleries are only reachable while no real gallery is featured.
+      const featured = await db
+        .select({ id: galleries.id })
+        .from(galleries)
+        .where(and(eq(galleries.showOnPortfolio, true), eq(galleries.status, "published")))
+        .limit(1);
+      return featured.length ? null : demoPortfolioGallery(slug);
+    }
     // Portfolio shows only "edited" + "other" collections — never raw proofs.
     const cols = await db
       .select()
@@ -119,8 +129,8 @@ export async function getPortfolioGallery(slug: string) {
       photos: list.map((p) => ({ id: p.id, url: p.webUrl, thumb: p.thumbUrl, width: p.width, height: p.height })),
     };
   } catch (err) {
-    console.error("getPortfolioGallery failed", err);
-    return null;
+    console.error("getPortfolioGallery failed; trying demo portfolio", err);
+    return demoPortfolioGallery(slug);
   }
 }
 
