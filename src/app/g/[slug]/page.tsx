@@ -6,6 +6,7 @@ import { db, collections, favorites, photos } from "@/db";
 import { canViewGallery, getCurrentVisitor, getGalleryBySlug } from "@/lib/gallery-access";
 import { getSettings } from "@/lib/data";
 import { resolveTheme, themeStyle } from "@/lib/themes";
+import { isDarkPreset } from "@/lib/brand";
 import { formatDate } from "@/lib/utils";
 import { ClientGallery } from "./client-gallery";
 import { PasswordGate } from "./password-gate";
@@ -33,7 +34,9 @@ async function GalleryPage({ params }: { params: Promise<{ slug: string }> }) {
   if (!access.unlocked) {
     return (
       <div style={themeStyle(theme)} className="min-h-svh">
-        <PasswordGate slug={gallery.slug} title={gallery.title} brand={settings.businessName} logoUrl={settings.logoUrl} />
+        <PasswordGate slug={gallery.slug} title={gallery.title} brand={settings.businessName} logoUrl={settings.logoUrl}
+          onDark={isDarkPreset(theme.preset)}
+        />
       </div>
     );
   }

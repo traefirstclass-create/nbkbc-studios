@@ -3,8 +3,21 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { unlockGallery } from "../actions";
+import { defaultLogo } from "@/lib/brand";
 
-export function PasswordGate({ slug, title, brand, logoUrl }: { slug: string; title: string; brand: string; logoUrl: string | null }) {
+export function PasswordGate({
+  slug,
+  title,
+  brand,
+  logoUrl,
+  onDark,
+}: {
+  slug: string;
+  title: string;
+  brand: string;
+  logoUrl: string | null;
+  onDark: boolean;
+}) {
   const [pw, setPw] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -13,11 +26,7 @@ export function PasswordGate({ slug, title, brand, logoUrl }: { slug: string; ti
   return (
     <div className="flex min-h-svh flex-col items-center justify-center px-6">
       <div className="w-full max-w-sm text-center">
-        {logoUrl ? (
-          <img src={logoUrl} alt={brand} className="mx-auto mb-12 h-10 w-auto" />
-        ) : (
-          <p className="g-heading mb-12 text-sm tracking-[0.3em] uppercase">{brand}</p>
-        )}
+        <img src={logoUrl || defaultLogo(onDark)} alt={brand} className="mx-auto mb-12 h-12 w-auto" />
         <h1 className="g-heading text-4xl font-light">{title}</h1>
         <p className="g-muted mt-3 text-sm">This gallery is private. Enter the password you received to continue.</p>
         <form

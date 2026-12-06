@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import type { GalleryTheme } from "@/lib/themes";
+import { defaultLogo, isDarkPreset } from "@/lib/brand";
 
 type Props = {
   theme: GalleryTheme;
@@ -18,13 +19,12 @@ export function GalleryCover({ theme, title, subtitle, coverUrl, brand, logoUrl,
   const layout = coverUrl ? theme.cover : "minimal";
   const h = compact ? "h-56" : "h-[100svh]";
 
+  // Custom uploaded logo wins; otherwise use the built-in NBKBC logo in the right color for the background.
+  const onDark = layout === "full" || isDarkPreset(theme.preset);
+  const logo = logoUrl || defaultLogo(onDark);
   const Brand = (
     <div className="flex items-center justify-center">
-      {logoUrl ? (
-        <img src={logoUrl} alt={brand} className={compact ? "h-5 w-auto" : "h-8 w-auto md:h-10"} />
-      ) : (
-        <span className={`g-heading ${compact ? "text-xs" : "text-sm"} tracking-[0.3em] uppercase`}>{brand}</span>
-      )}
+      <img src={logo} alt={brand} className={compact ? "h-6 w-auto" : "h-10 w-auto md:h-14"} />
     </div>
   );
 

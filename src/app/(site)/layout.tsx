@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { getSettings } from "@/lib/data";
 import { MobileNav } from "./mobile-nav";
+import { defaultLogo } from "@/lib/brand";
 
 const NAV = [
   { href: "/portfolio", label: "Portfolio" },
@@ -17,11 +18,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <header className="relative z-40 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-6 md:px-10">
           <Link href="/" className="flex items-center" aria-label={s.businessName}>
-            {s.logoUrl ? (
-              <img src={s.logoUrl} alt={s.businessName} className="h-10 w-auto md:h-12" />
-            ) : (
-              <span className="font-serif text-xl tracking-[0.25em] uppercase md:text-2xl">{s.businessName}</span>
-            )}
+            <img src={s.logoUrl || defaultLogo(false)} alt={s.businessName} className="h-12 w-auto md:h-16" />
           </Link>
           <nav className="hidden items-center gap-10 md:flex">
             {NAV.map((n) => (
